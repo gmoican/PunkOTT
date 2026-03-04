@@ -121,6 +121,15 @@ juce::AudioProcessorValueTreeState::ParameterLayout PunkOTTProcessor::createPara
                                                                     )
                          );
     
+    // Master Mixer
+    utilsGroup->addChild(std::make_unique<juce::AudioParameterFloat>(
+                                                                     Parameters::mixId,
+                                                                     Parameters::mixName,
+                                                                     juce::NormalisableRange<float>(Parameters::mixMin, Parameters::mixMax, 1.0f),
+                                                                     Parameters::mixDefault
+                                                                     )
+                         );
+    
     // Output Level
     utilsGroup->addChild(std::make_unique<juce::AudioParameterFloat>(
                                                                      Parameters::outId,
@@ -229,6 +238,8 @@ void PunkOTTProcessor::updateParameters()
     
     clipperState = (bool) apvts.getRawParameterValue(Parameters::clipperId)->load();
     
+    masterMixer.setWetMixProportion( apvts.getRawParameterValue(Parameters::mixId)->load() / 100.f );
+    
     outGain = juce::Decibels::decibelsToGain( apvts.getRawParameterValue(Parameters::outId)->load() );
     
     // --- 2. OTT
@@ -284,6 +295,8 @@ void PunkOTTProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     
     clipper.setOutGain(1.7f);
     
+    masterMixer.prepare(spec);
+    
     updateParameters();
 }
 
@@ -291,6 +304,8 @@ void PunkOTTProcessor::releaseResources()
 {
     // When playback stops, you can use this as an opportunity to free up any
     // spare memory, etc.
+    lifter.reset();
+    compressor.reset();
 }
 
 bool PunkOTTProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
@@ -338,6 +353,9 @@ void PunkOTTProcessor::processBlock (juce::AudioBuffer<float>& buffer,
         levelMeters.rmsInputRight.store(juce::Decibels::gainToDecibels(buffer.getRMSLevel(1, 0, buffer.getNumSamples())));
     
     // 1. UTILITIES - INPUT GAIN & GATE
+    juce::dsp::AudioBlock<float> audioBlock = juce::dsp::AudioBlock<float>(buffer);
+    masterMixer.pushDrySamples(audioBlock);
+    
     buffer.applyGain(inGain);
     gate.process(buffer);
     
@@ -357,6 +375,7 @@ void PunkOTTProcessor::processBlock (juce::AudioBuffer<float>& buffer,
     
     // 3. UTILITIES - OUTPUT GAIN
     buffer.applyGain(outGain);
+    masterMixer.mixWetSamples(audioBlock);
     
     // GUI - Output level meters
     if (totalNumOutputChannels > 0)

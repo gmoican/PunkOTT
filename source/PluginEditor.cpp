@@ -59,6 +59,16 @@ PluginEditor::PluginEditor (PunkOTTProcessor& p)
     
     gateAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(processorRef.apvts, Parameters::gateId, gateSlider);
     
+    // Master Mix knob
+    mixSlider.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
+    mixSlider.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
+    mixSlider.setRange(Parameters::mixMin, Parameters::mixMax, 1.0);
+    mixSlider.setValue(Parameters::mixDefault);
+    mixSlider.setName("Mix");
+    addAndMakeVisible(mixSlider);
+    
+    mixAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(processorRef.apvts, Parameters::mixId, mixSlider);
+    
     // Output knob
     outputSlider.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
     outputSlider.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
@@ -100,7 +110,7 @@ PluginEditor::PluginEditor (PunkOTTProcessor& p)
     
     lifterReleaseAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(processorRef.apvts, Parameters::lifterReleaseId, lifterReleaseSlider);
     
-    // Mix knob
+    // Lifter-mix knob
     lifterMixSlider.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
     lifterMixSlider.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
     lifterMixSlider.setRange(Parameters::lifterMixMin, Parameters::lifterMixMax, 0.01);
@@ -141,7 +151,7 @@ PluginEditor::PluginEditor (PunkOTTProcessor& p)
     
     compReleaseAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(processorRef.apvts, Parameters::compReleaseId, compReleaseSlider);
     
-    // Mix knob
+    // Comp-mix knob
     compMixSlider.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
     compMixSlider.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
     compMixSlider.setRange(Parameters::compMixMin, Parameters::compMixMax, 0.01);
@@ -296,6 +306,8 @@ void PluginEditor::resized()
     gateSlider.setBounds(headerArea.removeFromLeft(headerArea.getHeight()));
     
     outputSlider.setBounds(headerArea.removeFromRight(headerArea.getHeight()));
+    
+    mixSlider.setBounds(headerArea.removeFromRight(headerArea.getHeight()));
     
     clipperButton.setBounds(headerArea.removeFromRight(headerArea.getHeight() + 20)
                                       .reduced(10, 15)

@@ -28,7 +28,7 @@ private:
     juce::TextButton header, sidebarLeft, sidebarRight, lifterContainer, compContainer, displayContainer, footer;
     
     // Sliders - Rotary knobs
-    juce::Slider inputSlider, gateSlider, outputSlider;
+    juce::Slider inputSlider, gateSlider, mixSlider, outputSlider;
     juce::Slider lifterRangeSlider, lifterAttackSlider, lifterReleaseSlider, lifterMixSlider;
     juce::Slider compThresSlider, compAttackSlider, compReleaseSlider, compMixSlider;
     
